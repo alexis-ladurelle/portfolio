@@ -1,58 +1,53 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import chevronUp from "/assets/chevron-up.svg?url";
+import { useTranslation } from "react-i18next";
+import { ChevronUpIcon } from "./icons.tsx";
 
-const ToTopBtn = () => {
+export default function ToTopBtn() {
+  const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const toggleVisible = () => {
-      const scrolled = document.documentElement.scrollTop;
-      if (scrolled > 300) {
-        setVisible(true);
-      } else if (scrolled <= 300) {
-        setVisible(false);
-      }
+    const onScroll = () => {
+      const next = document.documentElement.scrollTop > 360;
+      setVisible((prev) => (prev !== next ? next : prev));
     };
 
-    globalThis.addEventListener("scroll", toggleVisible);
-
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
-      globalThis.removeEventListener("scroll", toggleVisible);
+      window.removeEventListener("scroll", onScroll);
     };
   }, []);
 
   const scrollToTop = () => {
-    globalThis.scrollTo({
+    const prefersReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    window.scrollTo({
       top: 0,
-      behavior: "smooth",
+      behavior: prefersReduced ? "auto" : "smooth",
     });
   };
 
   return (
     <AnimatePresence>
-      {visible && (
-        <motion.section
-          className="fixed bottom-8 left-0 right-0 z-50 max-w-2xl lg:max-w-7xl mx-auto w-full px-4 flex justify-end pointer-events-none"
-          initial={{ opacity: 0, y: 16 }}
+      {visible ? (
+        <motion.div
+          className="pointer-events-none fixed right-0 bottom-[max(1rem,env(safe-area-inset-bottom))] left-0 z-40 mx-auto flex w-full max-w-2xl justify-end px-4 min-[400px]:px-5 sm:bottom-6 sm:px-8"
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 16 }}
-          transition={{ duration: 0.25, ease: "easeOut" }}>
+          exit={{ opacity: 0, y: 8 }}
+          transition={{ duration: 0.16, ease: "easeOut" }}>
           <button
             type="button"
             onClick={scrollToTop}
-            aria-label="Scroll to top"
-            className="rounded-full bg-card/60 p-3 text-xs font-medium uppercase leading-tight text-accent shadow-md transition duration-150 ease-in-out hover:bg-card/90 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-canvas pointer-events-auto">
-            <img
-              src={chevronUp}
-              alt="Button to scroll to the top"
-              aria-hidden="true"
-            />
+            aria-label={t("footer.backToTop")}
+            className="focus-ring hit-target-44 pointer-events-auto inline-flex h-8 w-8 items-center justify-center rounded-md border border-control bg-surface/95 text-muted shadow-sm backdrop-blur-sm transition-colors duration-150 hover:border-accent hover:text-heading active:opacity-80 sm:h-9 sm:w-9">
+            <ChevronUpIcon width={15} height={15} />
           </button>
-        </motion.section>
-      )}
+        </motion.div>
+      ) : null}
     </AnimatePresence>
   );
-};
-
-export default ToTopBtn;
+}

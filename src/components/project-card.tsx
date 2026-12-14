@@ -1,100 +1,156 @@
-import { motion } from "motion/react";
+import { useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { useTranslation } from "react-i18next";
+import type { ProjectPreviewAsset } from "./i18n.ts";
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  CloseIcon,
+  ExpandIcon,
+} from "./icons.tsx";
 
-interface ProjectCardProps {
+interface ProjectPreviewProps {
   title: string;
-  description: string;
-  image: string;
-  tags?: string[];
-  githubUrl?: string;
-  liveUrl?: string;
-  index: number;
+  baseUrl: string;
+  previews: readonly ProjectPreviewAsset[];
+  lang?: "fr" | "en";
 }
 
 export default function ProjectCard({
   title,
-  description,
-  image,
-  tags = [],
-  githubUrl,
-  liveUrl,
-  index,
-}: ProjectCardProps) {
-  const { t } = useTranslation();
-  const isEven = index % 2 === 0;
+  baseUrl,
+  previews,
+  lang,
+}: ProjectPreviewProps) {
+  const { t: defaultT, i18n } = useTranslation();
+  const t = useMemo(
+    () => (lang ? i18n.getFixedT(lang) : defaultT),
+    [defaultT, i18n, lang]
+  );
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [index, setIndex] = useState(0);
+
+  if (previews.length === 0) return null;
+
+  const total = previews.length;
+  const hasMultiple = total > 1;
+  const safeIndex = index < total ? index : 0;
+  const current = previews[safeIndex];
+
+  const openPreview = () => {
+    setIndex(0);
+    dialogRef.current?.showModal();
+  };
+
+  const closePreview = () => {
+    dialogRef.current?.close();
+  };
+
+  const goPrev = () => {
+    setIndex((prev) => (prev - 1 + total) % total);
+  };
+
+  const goNext = () => {
+    setIndex((prev) => (prev + 1) % total);
+  };
+
+  const handleDialogClick = (e: React.MouseEvent<HTMLDialogElement>) => {
+    if (e.target === dialogRef.current) {
+      closePreview();
+    }
+  };
+
+  const handleDialogKeyDown = (e: React.KeyboardEvent<HTMLDialogElement>) => {
+    if (!hasMultiple) return;
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      goPrev();
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      goNext();
+    }
+  };
 
   return (
-    <motion.article
-      className={`grid gap-8 lg:grid-cols-2 items-center ${
-        isEven ? "" : "lg:grid-flow-dense"
-      }`}
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.3 }}
-      transition={{ duration: 0.6, delay: index * 0.1, ease: "easeOut" }}>
-      {/* Image */}
-      <div
-        className={`relative rounded-2xl overflow-hidden border border-line/50 shadow-sm ${
-          isEven ? "" : "lg:col-start-2"
-        }`}>
-        <img
-          src={image}
-          alt={title}
-          className="w-full h-64 lg:h-80 object-cover transition-transform duration-300 hover:scale-105"
-        />
-      </div>
+    <>
+      <button
+        type="button"
+        onClick={openPreview}
+        className="focus-ring hit-target-y inline-flex h-8 items-center gap-1.5 rounded-md border border-control bg-surface px-2.5 text-xs font-medium text-heading transition-colors hover:border-accent hover:bg-hover active:opacity-85 sm:h-9 sm:px-3">
+        <ExpandIcon width={13} height={13} />
+        <span>{t("projects.expandPreview")}</span>
+      </button>
 
-      {/* Content */}
-      <div
-        className={`space-y-4 ${
-          isEven ? "" : "lg:col-start-1 lg:row-start-1"
-        }`}>
-        <h3 className="text-2xl lg:text-3xl font-semibold text-heading">
-          {title}
-        </h3>
-        <p className="text-sm sm:text-base lg:text-lg text-body leading-relaxed">
-          {description}
-        </p>
-
-        {/* Tags */}
-        {tags.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            {tags.map((tag) => (
-              <span
-                key={tag}
-                className="px-3 py-1 text-xs font-medium bg-accent-light text-accent-dim rounded-full">
-                {tag}
-              </span>
-            ))}
-          </div>
-        )}
-
-        {/* Links */}
-        <div className="flex gap-4 pt-2">
-          {githubUrl && (
-            <motion.a
-              href={githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-5 py-2 text-sm font-medium text-body bg-chip rounded-full hover:bg-canvas transition-colors focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-canvas"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}>
-              {t("projects.viewCode")}
-            </motion.a>
-          )}
-          {liveUrl && (
-            <motion.a
-              href={liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-5 py-2 text-sm font-medium text-white bg-accent rounded-full hover:bg-accent-hover transition-colors focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-canvas"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}>
-              {t("projects.viewProject")}
-            </motion.a>
-          )}
+      <dialog
+        ref={dialogRef}
+        onClick={handleDialogClick}
+        onKeyDown={handleDialogKeyDown}
+        aria-label={`${t("projects.previewDialogLabel")} : ${title}`}
+        className="m-auto max-h-[92vh] w-[calc(100vw-1.5rem)] rounded-lg border border-line bg-canvas p-0 text-body shadow-2xl sm:w-[min(94vw,60rem)]">
+        <div className="flex items-center justify-between gap-3 border-b border-line px-3.5 py-2.5 sm:px-5 sm:py-3">
+          <p className="truncate text-xs font-bold text-heading sm:text-sm">
+            {title}
+          </p>
+          <button
+            type="button"
+            onClick={closePreview}
+            aria-label={t("projects.closePreview")}
+            className="focus-ring hit-target-44 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-control bg-surface text-muted transition-colors hover:border-accent hover:text-heading active:opacity-80 sm:h-9 sm:w-9">
+            <CloseIcon width={15} height={15} />
+          </button>
         </div>
-      </div>
-    </motion.article>
+
+        <div className="flex max-h-[calc(92vh-7.5rem)] justify-center overflow-auto bg-surface p-3 sm:p-6">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.img
+              key={current.file}
+              src={`${baseUrl}${current.file}`}
+              alt={current.alt}
+              width={current.width}
+              height={current.height}
+              loading="lazy"
+              decoding="async"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15, ease: "easeOut" }}
+              className="max-h-[72vh] w-auto rounded border border-line object-contain"
+            />
+          </AnimatePresence>
+        </div>
+
+        {hasMultiple || current.caption ? (
+          <div className="flex items-center justify-between gap-3 border-t border-line px-3.5 py-2.5 sm:px-5">
+            <p
+              aria-live="polite"
+              className="min-w-0 text-xs leading-snug text-muted">
+              {current.caption ?? ""}
+            </p>
+
+            {hasMultiple ? (
+              <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  onClick={goPrev}
+                  aria-label={t("projects.prevPreview")}
+                  className="focus-ring hit-target-y inline-flex h-8 w-8 items-center justify-center rounded-md border border-control bg-surface text-muted transition-colors hover:border-accent hover:text-heading active:opacity-80 sm:h-9 sm:w-9">
+                  <ChevronLeftIcon width={15} height={15} />
+                </button>
+                <span className="min-w-8 text-center text-xs font-medium tabular-nums text-muted">
+                  {safeIndex + 1} / {total}
+                </span>
+                <button
+                  type="button"
+                  onClick={goNext}
+                  aria-label={t("projects.nextPreview")}
+                  className="focus-ring hit-target-y inline-flex h-8 w-8 items-center justify-center rounded-md border border-control bg-surface text-muted transition-colors hover:border-accent hover:text-heading active:opacity-80 sm:h-9 sm:w-9">
+                  <ChevronRightIcon width={15} height={15} />
+                </button>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+      </dialog>
+    </>
   );
 }

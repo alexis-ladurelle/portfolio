@@ -1,207 +1,408 @@
-import { motion } from "motion/react";
+import { useMemo } from "react";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { useTranslation } from "react-i18next";
-import { Link } from "lucide-react";
-import Card from "./components/card-component.tsx";
 import ContactForm from "./components/contact-form.tsx";
-import LangSwitcher from "./components/lang-switcher.tsx";
-import ToTopBtn from "./components/to-top-btn.tsx";
-import ProjectCard from "./components/project-card.tsx";
+import {
+  EntryFooter,
+  EntryHeader,
+  EntryHighlights,
+  EntryRoot,
+  EntrySummary,
+  EntryTags,
+} from "./components/entry.tsx";
 import Footer from "./components/footer.tsx";
+import type {
+  EducationItem,
+  ExperienceItem,
+  ProjectItem,
+  SkillGroup,
+} from "./components/i18n.ts";
+import LangSwitcher from "./components/lang-switcher.tsx";
+import ProjectCard from "./components/project-card.tsx";
+import ThemeProvider from "./components/theme-provider.tsx";
+import ThemeToggle from "./components/theme-toggle.tsx";
+import ToTopBtn from "./components/to-top-btn.tsx";
 
-function App() {
-  const { t } = useTranslation();
+const BASE = import.meta.env.BASE_URL;
+const EASE_OUT_EXPO = [0.22, 1, 0.36, 1] as const;
 
-  const techno = [
-    { name: "React", icon: "assets/react.svg" },
-    { name: "TypeScript", icon: "assets/ts.svg" },
-    { name: "Tailwind CSS", icon: "assets/tailwind.svg" },
-    { name: "MySQL", icon: "assets/mysql.svg" },
-    { name: "PHP", icon: "assets/php.svg" },
-    { name: "Git", icon: "assets/git.svg" },
-  ];
+const NAV_ITEMS = [
+  { href: "#experience", labelKey: "nav.experience" },
+  { href: "#projects", labelKey: "nav.projects" },
+  { href: "#about", labelKey: "nav.about" },
+  { href: "#contact", labelKey: "nav.contact" },
+] as const;
 
-  const links = [
-    {
-      name: "GitHub",
-      url: "https://github.com/alexis-ladurelle",
-      icon: "assets/github.svg",
+const NOTE_VARIANTS = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      duration: 0.16,
+      ease: EASE_OUT_EXPO,
+      staggerChildren: 0.04,
     },
-    {
-      name: "LinkedIn",
-      url: "https://www.linkedin.com/in/alexis-ladurelle/",
-      icon: "assets/linkedin.svg",
+  },
+  exit: {
+    opacity: 0,
+    y: -4,
+    transition: {
+      duration: 0.13,
+      ease: [0.4, 0, 1, 1] as const,
     },
-    {
-      name: "Mail",
-      url: "mailto:alexis.ladurelle.pro@gmail.com",
-      icon: "assets/mail.svg",
+  },
+};
+
+const SECTION_VARIANTS = {
+  hidden: { opacity: 0, y: 6 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.24,
+      ease: EASE_OUT_EXPO,
     },
-  ];
+  },
+};
+
+function NavLabel({
+  lang,
+  labelKey,
+}: {
+  lang: "fr" | "en";
+  labelKey: (typeof NAV_ITEMS)[number]["labelKey"];
+}) {
+  const { i18n } = useTranslation();
+  const t = useMemo(() => i18n.getFixedT(lang), [i18n, lang]);
 
   return (
-    <>
-      {" "}
-      <motion.main
-        className="py-4 sm:py-8 "
-        viewport={{ once: true }}
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{
-          duration: 0.4,
-          ease: [0.25, 0.1, 0.25, 1],
-          opacity: { duration: 0.3 },
-          scale: { duration: 0.8 },
-        }}>
-        <div className="layout-container mb-10">
-          <header
-            tabIndex={0}
-            className="my-4 w-full text-right gap-4 flex justify-end-safe items-center ">
-            <a
-              href="#contact"
-              tabIndex={0}
-              className="text-sm font-medium text-center text-accent hover:text-accent-hover transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-accent rounded-full px-2 py-1">
-              {t("hero.contactLink")}
-            </a>
-            <LangSwitcher />
-          </header>
+    <motion.span
+      initial={{ opacity: 0, y: -2 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: 2 }}
+      transition={{ duration: 0.13, ease: EASE_OUT_EXPO }}
+      className="inline-block"
+    >
+      {t(labelKey)}
+    </motion.span>
+  );
+}
 
-          <div>
-            <motion.h2
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.1, ease: "easeOut" }}
-              className="mx-auto mt-2 max-w-lg text-center text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-              Alexis Ladurelle
-            </motion.h2>
-            <motion.p
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.22, ease: "easeOut" }}
-              className="text-center text-xl font-semibold text-accent">
-              {t("hero.role")}
-            </motion.p>
-          </div>
+function NoteContent({ lang }: { lang: "fr" | "en" }) {
+  const { i18n } = useTranslation();
+  const t = useMemo(() => i18n.getFixedT(lang), [i18n, lang]);
 
-          <div className="mt-10 grid gap-4 sm:mt-16 lg:grid-cols-3 lg:grid-rows-4">
-            {/* ABOUT CARD */}
-            <Card
-              title={t("aboutCard.title")}
-              description={t("aboutCard.desc")}
-              className="max-lg:row-start-1 lg:row-span-3"
-              delay={0.1}
-              direction="left"
-            />
+  const experiences = t("experience.items", {
+    returnObjects: true,
+  }) as readonly ExperienceItem[];
 
-            {/* PROJECT CARD */}
-            <a
-              href="#projects"
-              className="focus:outline-none focus:ring-2 focus:ring-accent rounded-2xl border-2 border-transparent hover:border-accent/60 hover:shadow-md transition-all duration-200">
-              <Card
-                title={t("projectCard.title")}
-                description={t("projectCard.desc")}
-                className="lg:row-start-1 lg:col-start-2 row-span-2 h-full "
-                delay={0.2}
-                direction="up"
-                icon={<Link />}
-              />
-            </a>
+  const projects = t("projects.items", {
+    returnObjects: true,
+  }) as readonly ProjectItem[];
 
-            {/* LINK CARD */}
-            <Card
-              title={t("linkCard.title")}
-              description={t("linkCard.desc")}
-              className="lg:col-start-2 lg:row-start-2 lg:row-span-2 pb-1.5"
-              delay={0.3}
-              direction="down">
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-2 ">
-                {links.map((link, index) => (
-                  <motion.a
-                    key={link.name}
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`flex flex-col items-center justify-center gap-2 rounded-xl p-3 bg-chip hover:bg-card transition-colors duration-200 w-full min-h-[100px] min-w-[110px] ${
-                      index === 2
-                        ? "col-span-2 sm:col-span-1 lg:col-span-2 max-w-[calc(50%-0.375rem)] mx-auto sm:max-w-full sm:mx-0 lg:max-w-[calc(50%-0.375rem)] lg:mx-auto"
-                        : ""
-                    }`}
-                    whileHover={{ scale: 1.04 }}
-                    whileTap={{ scale: 0.97 }}
-                    transition={{ duration: 0.15, ease: "easeOut" }}>
-                    <img
-                      src={link.icon}
-                      alt={link.name}
-                      className="h-7 w-7 object-contain"
-                    />
-                    <span className="text-xs sm:text-sm font-semibold text-body">
-                      {link.name}
-                    </span>
-                  </motion.a>
-                ))}
-              </div>
-            </Card>
+  const skillGroups = t("about.skillGroups", {
+    returnObjects: true,
+  }) as readonly SkillGroup[];
 
-            {/* TECHNO CARD */}
-            <Card
-              title={t("technoCard.title")}
-              description={t("technoCard.desc")}
-              className="lg:col-start-3 lg:row-span-3"
-              delay={0.4}
-              direction="right">
-              <div className="grid grid-cols-2 min-[470px]:grid-cols-3 gap-3 sm:grid-cols-3 sm:justify-items-stretch">
-                {techno.map((tech) => (
-                  <motion.div
-                    key={tech.name}
-                    className="flex flex-col items-center justify-center gap-2 rounded-xl p-3 bg-chip hover:bg-card transition-colors duration-200 w-full min-h-[100px]"
-                    whileHover={{ scale: 1.04 }}
-                    whileTap={{ scale: 0.97 }}
-                    transition={{ duration: 0.15, ease: "easeOut" }}>
-                    <img
-                      src={tech.icon}
-                      alt={tech.name}
-                      className="h-10 w-10 object-contain shrink-0"
-                    />
-                    <span className="text-xs sm:text-sm font-semibold text-body">
-                      {tech.name}
-                    </span>
-                  </motion.div>
-                ))}
-              </div>
-            </Card>
-          </div>
+  const educationItems = t("about.educationItems", {
+    returnObjects: true,
+  }) as readonly EducationItem[];
+
+  return (
+    <motion.div
+      variants={NOTE_VARIANTS}
+      initial="hidden"
+      animate="visible"
+      exit="exit"
+      className="space-y-12 pt-8 sm:space-y-16 sm:pt-14"
+    >
+      {/* Note header & Obsidian-style frontmatter properties */}
+      <motion.section
+        variants={SECTION_VARIANTS}
+        aria-labelledby="hero-heading"
+        className="space-y-5 sm:space-y-6"
+      >
+        <div className="space-y-1.5">
+          <h1
+            id="hero-heading"
+            className="text-2xl font-bold tracking-tight text-balance text-heading min-[400px]:text-3xl sm:text-4xl"
+          >
+            Alexis Ladurelle
+          </h1>
+          <p className="text-sm text-muted sm:text-base">{t("hero.role")}</p>
         </div>
 
-        {/* PROJECT SECTION */}
-        <section className="layout-container mt-24 pb-24" id="projects">
-          <h2 className="text-4xl font-semibold mb-16">
-            {t("projects.title")}
-          </h2>
+        <p className="text-base leading-relaxed text-body">
+          {t("hero.summary")}
+        </p>
 
-          <div className="space-y-24">
-            <ProjectCard
-              title={t("projects.project1.title")}
-              description={t("projects.project1.desc")}
-              image="assets/portfolio-screen.png"
-              tags={["React", "TypeScript", "Tailwind", "Framer Motion"]}
-              githubUrl="https://github.com/alexis-ladurelle/portfolio"
-              index={0}
-            />
-
-            <ProjectCard
-              title={t("projects.project2.title")}
-              description={t("projects.project2.desc")}
-              image="assets/just-park-it.png"
-              tags={["TypeScript", "Leaflet", "PHP", "MySQL"]}
-              index={1}
-            />
+        {/* Obsidian note properties block */}
+        <dl
+          aria-label={t("hero.propsLabel")}
+          className="divide-y divide-line border-y border-line text-xs sm:text-sm"
+        >
+          <div className="grid grid-cols-1 gap-1 py-2.5 min-[480px]:grid-cols-[7.5rem_1fr] sm:grid-cols-[8.5rem_1fr] sm:gap-4">
+            <dt className="text-muted">{t("hero.availabilityKey")}</dt>
+            <dd className="flex items-center gap-2 font-medium text-heading">
+              <span
+                aria-hidden="true"
+                className="h-2 w-2 shrink-0 rounded-full bg-accent"
+              />
+              <span>{t("hero.availabilityVal")}</span>
+            </dd>
           </div>
-        </section>
-        <ContactForm />
-        <ToTopBtn />
+          <div className="grid grid-cols-1 gap-1 py-2.5 min-[480px]:grid-cols-[7.5rem_1fr] sm:grid-cols-[8.5rem_1fr] sm:gap-4">
+            <dt className="text-muted">{t("hero.educationKey")}</dt>
+            <dd className="text-body">{t("hero.educationVal")}</dd>
+          </div>
+          <div className="grid grid-cols-1 gap-1 py-2.5 min-[480px]:grid-cols-[7.5rem_1fr] sm:grid-cols-[8.5rem_1fr] sm:gap-4">
+            <dt className="text-muted">{t("hero.locationKey")}</dt>
+            <dd className="text-body">{t("hero.locationVal")}</dd>
+          </div>
+          <div className="grid grid-cols-1 gap-1 py-2.5 min-[480px]:grid-cols-[7.5rem_1fr] sm:grid-cols-[8.5rem_1fr] sm:gap-4">
+            <dt className="text-muted">{t("hero.linksKey")}</dt>
+            <dd className="flex flex-wrap gap-x-5 gap-y-2">
+              <a
+                href="https://github.com/alexis-ladurelle"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-link hit-target-y inline-flex items-center"
+              >
+                GitHub
+              </a>
+              <a
+                href="https://www.linkedin.com/in/alexis-ladurelle/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-link hit-target-y inline-flex items-center"
+              >
+                LinkedIn
+              </a>
+              <a
+                href="mailto:alexis.ladurelle.pro@gmail.com"
+                className="text-link hit-target-y inline-flex items-center"
+              >
+                {t("hero.emailLink")}
+              </a>
+            </dd>
+          </div>
+        </dl>
+      </motion.section>
+
+      {/* Experience */}
+      <motion.section
+        variants={SECTION_VARIANTS}
+        id="experience"
+        aria-labelledby="experience-heading"
+        className="scroll-mt-6 space-y-5 sm:space-y-6"
+      >
+        <h2
+          id="experience-heading"
+          className="text-lg font-bold tracking-tight text-balance text-heading sm:text-xl"
+        >
+          {t("experience.heading")}
+        </h2>
+
+        <div className="space-y-8">
+          {experiences.map((exp) => (
+            <EntryRoot key={`${exp.company}-${exp.period}`}>
+              <EntryHeader
+                title={exp.role}
+                subtitle={exp.company}
+                meta={exp.period}
+              />
+              <EntryHighlights items={exp.highlights} tone="body" />
+              <EntryFooter>
+                <EntryTags tags={exp.tags} />
+              </EntryFooter>
+            </EntryRoot>
+          ))}
+        </div>
+      </motion.section>
+
+      {/* Projects */}
+      <motion.section
+        variants={SECTION_VARIANTS}
+        id="projects"
+        aria-labelledby="projects-heading"
+        className="scroll-mt-6 space-y-6 border-t border-line pt-10 sm:space-y-8 sm:pt-12"
+      >
+        <h2
+          id="projects-heading"
+          className="text-lg font-bold tracking-tight text-balance text-heading sm:text-xl"
+        >
+          {t("projects.heading")}
+        </h2>
+
+        <div className="divide-y divide-line">
+          {projects.map((project, idx) => (
+            <div
+              key={project.id}
+              className={idx === 0 ? "pb-6 sm:pb-8" : "py-6 last:pb-0 sm:py-8"}
+            >
+              <EntryRoot>
+                <EntryHeader title={project.title} meta={project.context} />
+                <EntrySummary>{project.summary}</EntrySummary>
+                <EntryHighlights items={project.highlights} />
+                <EntryFooter>
+                  <EntryTags tags={project.tags} />
+                  {project.previews && project.previews.length > 0 ? (
+                    <ProjectCard
+                      title={project.title}
+                      baseUrl={BASE}
+                      previews={project.previews}
+                      lang={lang}
+                    />
+                  ) : null}
+                </EntryFooter>
+              </EntryRoot>
+            </div>
+          ))}
+        </div>
+      </motion.section>
+
+      {/* Skills */}
+      <motion.section
+        variants={SECTION_VARIANTS}
+        id="about"
+        aria-labelledby="about-heading"
+        className="scroll-mt-6 space-y-5 border-t border-line pt-10 sm:space-y-6 sm:pt-12"
+      >
+        <h2
+          id="about-heading"
+          className="text-lg font-bold tracking-tight text-balance text-heading sm:text-xl"
+        >
+          {t("about.skillsHeading")}
+        </h2>
+
+        <div className="grid gap-5 min-[480px]:grid-cols-2 sm:gap-6">
+          {skillGroups.map((group) => (
+            <div key={group.label} className="space-y-2">
+              <h3 className="text-xs font-medium text-muted">{group.label}</h3>
+              <ul className="flex flex-wrap gap-1.5">
+                {group.items.map((item) => (
+                  <li
+                    key={item}
+                    className="rounded border border-line bg-surface px-2.5 py-1 text-xs font-medium text-heading"
+                  >
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </motion.section>
+
+      {/* Education */}
+      <motion.section
+        variants={SECTION_VARIANTS}
+        id="education"
+        aria-labelledby="education-heading"
+        className="scroll-mt-6 space-y-4 border-t border-line pt-10 sm:pt-12"
+      >
+        <h2
+          id="education-heading"
+          className="text-lg font-bold tracking-tight text-balance text-heading sm:text-xl"
+        >
+          {t("about.educationHeading")}
+        </h2>
+
+        <div className="divide-y divide-line">
+          {educationItems.map((edu) => (
+            <div
+              key={edu.degree}
+              className="flex flex-col gap-1 py-3.5 min-[480px]:flex-row min-[480px]:items-baseline min-[480px]:justify-between min-[480px]:gap-4"
+            >
+              <div className="space-y-0.5">
+                <h3 className="text-sm font-bold text-balance text-heading sm:text-base">
+                  {edu.degree}
+                </h3>
+                <p className="text-xs text-muted sm:text-sm">{edu.detail}</p>
+              </div>
+              <span className="shrink-0 text-xs font-medium tabular-nums text-muted sm:text-sm">
+                {edu.period}
+              </span>
+            </div>
+          ))}
+        </div>
+      </motion.section>
+
+      {/* Direct Contact */}
+      <motion.section
+        variants={SECTION_VARIANTS}
+        id="contact"
+        aria-labelledby="contact-heading"
+        className="scroll-mt-6 border-t border-line pt-10 sm:pt-12"
+      >
+        <ContactForm lang={lang} />
+      </motion.section>
+    </motion.div>
+  );
+}
+
+function App() {
+  const { t, i18n } = useTranslation();
+  const currentLang: "fr" | "en" = i18n.language?.startsWith("en")
+    ? "en"
+    : "fr";
+
+  return (
+    <ThemeProvider>
+      <MotionConfig reducedMotion="user">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-accent focus:px-3.5 focus:py-2 focus:text-sm focus:font-bold focus:text-accent-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-heading"
+        >
+          {t("meta.skipToContent")}
+        </a>
+
+        {/* Minimal top toolbar */}
+        <header className="note-column pt-4 sm:pt-8 lg:pt-10">
+          <div className="flex items-center justify-between gap-2 border-b border-line pb-3 sm:pb-4">
+            <nav
+              aria-label={t("nav.ariaLabel")}
+              className="-ml-1.5 flex min-w-0 items-center gap-0.5 overflow-x-auto [scrollbar-width:none] sm:-ml-2.5 sm:gap-1.5 [&::-webkit-scrollbar]:hidden"
+            >
+              {NAV_ITEMS.map(({ href, labelKey }) => (
+                <a
+                  key={href}
+                  href={href}
+                  className="focus-ring hit-target-y inline-flex h-8 shrink-0 items-center rounded-md px-1.5 text-xs font-medium whitespace-nowrap text-muted transition-colors hover:bg-surface hover:text-heading active:opacity-80 sm:h-9 sm:px-2.5 sm:text-sm"
+                >
+                  <AnimatePresence mode="wait" initial={false}>
+                    <NavLabel
+                      key={currentLang}
+                      lang={currentLang}
+                      labelKey={labelKey}
+                    />
+                  </AnimatePresence>
+                </a>
+              ))}
+            </nav>
+
+            <div className="-mr-1.5 flex shrink-0 items-center gap-1.5">
+              <LangSwitcher />
+              <span aria-hidden="true" className="h-3.5 w-px bg-line" />
+              <ThemeToggle />
+            </div>
+          </div>
+        </header>
+
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="note-column focus:outline-none"
+        >
+          <AnimatePresence mode="wait">
+            <NoteContent key={currentLang} lang={currentLang} />
+          </AnimatePresence>
+        </main>
+
         <Footer />
-      </motion.main>
-      <div className="grain-overlay" aria-hidden="true" />
-    </>
+        <ToTopBtn />
+      </MotionConfig>
+    </ThemeProvider>
   );
 }
 

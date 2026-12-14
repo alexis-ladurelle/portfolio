@@ -1,71 +1,176 @@
 @import "tailwindcss";
 
-@theme {
-  /* surface */
-  --color-canvas: #ede8df;
-  --color-card: #fdfaf4;
-  --color-chip: #dfd8cc;
-  --color-line: #cec6b8;
-
-  /* text */
-  --color-heading: #1c1917;
-  --color-body: #44403c;
-  --color-muted: #57534e;
-  /* accent */
-  --color-accent: #9333ea;
-  --color-accent-hover: #7e22ce;
-  --color-accent-light: #f3e8ff;
-  --color-accent-dim: #7e22ce;
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --c-canvas: #161618;
+  --c-surface: #1e1e22;
+  --c-hover: #26262c;
+  --c-line: #2a2a30;
+  --c-control: #6c6c7a;
+  --c-heading: #ededf0;
+  --c-body: #c8c8d0;
+  --c-muted: #9696a3;
+  --c-accent: #b197fc;
+  --c-accent-hover: #c4b0ff;
+  --c-accent-fg: #13111c;
+  --c-tag-bg: #272238;
+  --c-tag-ink: #d8ccff;
 }
 
-html {
-  scroll-behavior: smooth;
-  font-family: satoshi, sans-serif;
+:root[data-theme="light"] {
+  color-scheme: light;
+  --c-canvas: #fafafa;
+  --c-surface: #f2f2f5;
+  --c-hover: #e7e7ec;
+  --c-line: #e3e3e8;
+  --c-control: #858591;
+  --c-heading: #18181b;
+  --c-body: #3f3f46;
+  --c-muted: #656570;
+  --c-accent: #6d28d9;
+  --c-accent-hover: #5b21b6;
+  --c-accent-fg: #ffffff;
+  --c-tag-bg: #efeafe;
+  --c-tag-ink: #5b21b6;
 }
 
-::selection {
-  background-color: var(--color-accent-light);
+@theme inline {
+  --font-sans: "Satoshi", system-ui, -apple-system, sans-serif;
+
+  --color-canvas: var(--c-canvas);
+  --color-surface: var(--c-surface);
+  --color-hover: var(--c-hover);
+  --color-line: var(--c-line);
+  --color-control: var(--c-control);
+  --color-heading: var(--c-heading);
+  --color-body: var(--c-body);
+  --color-muted: var(--c-muted);
+  --color-accent: var(--c-accent);
+  --color-accent-hover: var(--c-accent-hover);
+  --color-accent-fg: var(--c-accent-fg);
+  --color-tag-bg: var(--c-tag-bg);
+  --color-tag-ink: var(--c-tag-ink);
+
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-body);
+    background-color: var(--color-canvas);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled),
+  a[href] {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  ::selection {
+    background-color: var(--color-tag-bg);
+    color: var(--color-tag-ink);
+  }
 }
 
 @layer components {
-  .layout-container {
-    @apply mx-auto max-w-2xl px-4 sm:px-6 lg:max-w-7xl lg:px-8;
+  .note-column {
+    @apply mx-auto w-full max-w-2xl px-4 min-[400px]:px-5 sm:px-8;
   }
 
-  .card-base {
-    @apply relative rounded-2xl bg-card border border-line/50 shadow-sm;
-    will-change: transform;
-    transition:
-      transform 0.2s ease-out,
-      box-shadow 0.2s ease-out;
+  .focus-ring {
+    @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent;
   }
 
-  .card-base:hover {
-    transform: translateY(-3px);
-    box-shadow:
-      0 8px 30px -6px rgba(0, 0, 0, 0.12),
-      0 2px 8px -2px rgba(0, 0, 0, 0.07);
+  /* Expands compact visual controls to >= 44x44px touch target without inflating visual bounds */
+  .hit-target-y {
+    @apply relative before:absolute before:inset-x-0 before:-inset-y-2.5 before:content-[''];
   }
 
-  .form-input {
-    @apply bg-canvas border border-line text-heading text-sm rounded-xl placeholder:text-muted/60
-           focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-1 focus:ring-offset-card block w-full;
+  .hit-target-44 {
+    @apply relative before:absolute before:-inset-x-1.5 before:-inset-y-2 before:content-[''];
   }
 
-  .form-label {
-    @apply block mb-2 text-sm font-medium text-heading;
+  .text-link {
+    @apply text-accent underline decoration-accent/40 underline-offset-4 transition-colors duration-150 hover:text-accent-hover hover:decoration-accent active:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent;
+  }
+
+  .btn-minimal {
+    @apply inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md border border-control bg-surface px-3 py-2 text-xs font-medium text-heading transition-colors duration-150 hover:border-accent hover:bg-hover active:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:gap-2 sm:px-3.5 sm:text-sm;
+  }
+
+  .btn-accent {
+    @apply inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md bg-accent px-3.5 py-2 text-xs font-bold text-accent-fg transition-colors duration-150 hover:bg-accent-hover active:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:gap-2 sm:px-4 sm:text-sm;
   }
 }
 
-/* ─── Full-page film grain ───────────────────────────── */
-.grain-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: 256px 256px;
-  opacity: 0.18;
-  mix-blend-mode: multiply;
+/* Theme cross-fade: View Transitions API + CSS fallback */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 240ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-theme-transition="view"],
+:root[data-theme-transition="view"] *,
+:root[data-theme-transition="view"] *::before,
+:root[data-theme-transition="view"] *::after {
+  transition: none !important;
+}
+
+:root[data-theme-transition="css"],
+:root[data-theme-transition="css"] *,
+:root[data-theme-transition="css"] *::before,
+:root[data-theme-transition="css"] *::after {
+  transition:
+    background-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    text-decoration-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    fill 240ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+dialog::backdrop {
+  background-color: rgba(10, 10, 12, 0.8);
+  backdrop-filter: blur(2px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] {
+    animation: dialog-fade-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  dialog[open]::backdrop {
+    animation: backdrop-fade-in 180ms ease-out;
+  }
+}
+
+@keyframes dialog-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes backdrop-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }

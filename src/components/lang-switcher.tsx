@@ -1,28 +1,33 @@
+import { AnimatePresence, motion } from "motion/react";
 import { useTranslation } from "react-i18next";
 
-const LANGUAGES = [
-  { label: "🇫🇷 French", code: "fr" },
-  { label: "🇬🇧 English", code: "en" },
-] as const;
-
 export default function LangSwitcher() {
-  const { i18n: i18nInstance } = useTranslation();
-
-  const onChangeLang = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const lang_code = e.target.value;
-    i18nInstance.changeLanguage(lang_code);
-  };
+  const { t, i18n: i18nInstance } = useTranslation();
+  const currentLang = i18nInstance.language?.startsWith("en") ? "en" : "fr";
+  const nextLang = currentLang === "fr" ? "en" : "fr";
 
   return (
-    <select
-      className="bg-canvas text-body border-2 border-line rounded-full px-4 py-1.5 hover:border-accent transition-colors focus:outline-none focus:ring-2 focus:ring-accent"
-      value={i18nInstance.language}
-      onChange={onChangeLang}>
-      {LANGUAGES.map(({ code, label }) => (
-        <option key={code} value={code}>
-          {label}
-        </option>
-      ))}
-    </select>
+    <button
+      type="button"
+      onClick={() => {
+        void i18nInstance.changeLanguage(nextLang);
+      }}
+      aria-label={t("nav.toggleLang")}
+      title={nextLang === "en" ? "English" : "Français"}
+      className="focus-ring hit-target-44 inline-flex h-8 min-w-8 items-center justify-center rounded-md px-2 text-xs font-semibold tracking-wide text-muted transition-colors duration-150 hover:bg-surface hover:text-heading active:opacity-80 sm:h-9 sm:min-w-9">
+      <span className="relative inline-flex items-center justify-center">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.span
+            key={currentLang}
+            initial={{ opacity: 0, y: -3 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 3 }}
+            transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
+            className="inline-block">
+            {currentLang.toUpperCase()}
+          </motion.span>
+        </AnimatePresence>
+      </span>
+    </button>
   );
 }

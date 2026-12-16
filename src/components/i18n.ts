@@ -42,7 +42,11 @@ const resources = {
   fr: {
     translation: {
       meta: {
-        title: "Alexis Ladurelle - Développeur Web Front-End",
+        title: "Alexis Ladurelle - Développeur Front-End React & Next.js",
+        description:
+          "Portfolio d'Alexis Ladurelle, développeur web front-end (React, Next.js, TypeScript) à Metz & Luxembourg. En recherche de stage dès février 2027.",
+        ogImageAlt:
+          "Alexis Ladurelle - Développeur Web Front-End (React / Next.js) à Metz et Luxembourg",
         skipToContent: "Aller au contenu principal",
       },
       nav: {
@@ -156,8 +160,8 @@ const resources = {
               {
                 file: "assets/just-park-it.png",
                 alt: "Affiche de présentation Just Park It montrant la carte mobile interactive sur l'île du Saulcy et le centre de Metz",
-                width: 7016,
-                height: 9922,
+                width: 1697,
+                height: 2400,
               },
             ],
           },
@@ -253,7 +257,11 @@ const resources = {
   en: {
     translation: {
       meta: {
-        title: "Alexis Ladurelle - Front-End Web Developer",
+        title: "Alexis Ladurelle - Front-End Web Developer (React, Next.js)",
+        description:
+          "Portfolio of Alexis Ladurelle, front-end web developer (React, Next.js, TypeScript) in Metz & Luxembourg. Seeking a February 2027 web internship.",
+        ogImageAlt:
+          "Alexis Ladurelle - Front-End Web Developer (React / Next.js) in Metz and Luxembourg",
         skipToContent: "Skip to main content",
       },
       nav: {
@@ -367,8 +375,8 @@ const resources = {
               {
                 file: "assets/just-park-it.png",
                 alt: "Just Park It presentation sheet showing the mobile interactive map across Île du Saulcy and central Metz",
-                width: 7016,
-                height: 9922,
+                width: 1697,
+                height: 2400,
               },
             ],
           },
@@ -463,15 +471,67 @@ const resources = {
   },
 } as const;
 
-function syncDocumentLang(lng: string) {
-  if (typeof document === "undefined") return;
-  const normalized = lng.startsWith("en") ? "en" : "fr";
-  document.documentElement.lang = normalized;
-  document.title = resources[normalized].translation.meta.title;
+const SITE_URL = "https://alexis-ladurelle.github.io/portfolio/";
+
+function getInitialLanguage(): "fr" | "en" {
+  if (typeof window === "undefined") return "fr";
+  const param = new URLSearchParams(window.location.search).get("lang");
+  if (param && param.toLowerCase().startsWith("en")) return "en";
+  return "fr";
 }
 
+function setMetaContent(selector: string, content: string) {
+  const el = document.querySelector(selector);
+  if (el) el.setAttribute("content", content);
+}
+
+function syncDocumentLang(lng: string, syncUrl = false) {
+  if (typeof document === "undefined") return;
+  const normalized: "fr" | "en" = lng.startsWith("en") ? "en" : "fr";
+  const meta = resources[normalized].translation.meta;
+  const canonicalUrl =
+    normalized === "en" ? `${SITE_URL}?lang=en` : SITE_URL;
+
+  document.documentElement.lang = normalized;
+  document.title = meta.title;
+
+  setMetaContent('meta[name="description"]', meta.description);
+  setMetaContent('meta[property="og:title"]', meta.title);
+  setMetaContent('meta[property="og:description"]', meta.description);
+  setMetaContent('meta[property="og:url"]', canonicalUrl);
+  setMetaContent(
+    'meta[property="og:locale"]',
+    normalized === "en" ? "en_US" : "fr_FR"
+  );
+  setMetaContent('meta[property="og:image:alt"]', meta.ogImageAlt);
+  setMetaContent('meta[name="twitter:title"]', meta.title);
+  setMetaContent('meta[name="twitter:description"]', meta.description);
+  setMetaContent('meta[name="twitter:image:alt"]', meta.ogImageAlt);
+
+  const canonicalLink = document.querySelector('link[rel="canonical"]');
+  if (canonicalLink) {
+    canonicalLink.setAttribute("href", canonicalUrl);
+  }
+
+  if (syncUrl && typeof window !== "undefined") {
+    const url = new URL(window.location.href);
+    if (normalized === "en") {
+      url.searchParams.set("lang", "en");
+    } else {
+      url.searchParams.delete("lang");
+    }
+    const nextRelative = `${url.pathname}${url.search}${url.hash}`;
+    const currentRelative = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (nextRelative !== currentRelative) {
+      window.history.replaceState(null, "", nextRelative);
+    }
+  }
+}
+
+const initialLang = getInitialLanguage();
+
 i18n.use(initReactI18next).init({
-  lng: "fr",
+  lng: initialLang,
   fallbackLng: "fr",
   interpolation: {
     escapeValue: false,
@@ -479,7 +539,9 @@ i18n.use(initReactI18next).init({
   resources,
 });
 
-syncDocumentLang(i18n.language || "fr");
-i18n.on("languageChanged", syncDocumentLang);
+syncDocumentLang(i18n.language || initialLang, false);
+i18n.on("languageChanged", (lng) => {
+  syncDocumentLang(lng, true);
+});
 
 export default i18n;

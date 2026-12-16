@@ -4,11 +4,138 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#161618" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="author" content="Alexis Ladurelle" />
     <meta
       name="description"
-      content="Portfolio d'Alexis Ladurelle — développeur front-end React / Next.js en 3e année de BUT Informatique à l'IUT de Metz, à la recherche d'un stage pour février 2027."
+      content="Portfolio d'Alexis Ladurelle, développeur web front-end (React, Next.js, TypeScript) à Metz &amp; Luxembourg. En recherche de stage dès février 2027."
     />
-    <link rel="icon" type="image/svg+xml" href="  favicon.svg" />
+
+    <link
+      rel="canonical"
+      href="https://alexis-ladurelle.github.io/portfolio/"
+    />
+    <link
+      rel="alternate"
+      hreflang="fr"
+      href="https://alexis-ladurelle.github.io/portfolio/"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://alexis-ladurelle.github.io/portfolio/?lang=en"
+    />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://alexis-ladurelle.github.io/portfolio/"
+    />
+
+    <!-- Open Graph / LinkedIn -->
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content="Alexis Ladurelle" />
+    <meta
+      property="og:title"
+      content="Alexis Ladurelle - Développeur Front-End React &amp; Next.js"
+    />
+    <meta
+      property="og:description"
+      content="Portfolio d'Alexis Ladurelle, développeur web front-end (React, Next.js, TypeScript) à Metz &amp; Luxembourg. En recherche de stage dès février 2027."
+    />
+    <meta
+      property="og:url"
+      content="https://alexis-ladurelle.github.io/portfolio/"
+    />
+    <meta
+      property="og:image"
+      content="https://alexis-ladurelle.github.io/portfolio/og-image.png"
+    />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Alexis Ladurelle - Développeur Web Front-End (React / Next.js) à Metz et Luxembourg"
+    />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="profile:first_name" content="Alexis" />
+    <meta property="profile:last_name" content="Ladurelle" />
+    <meta property="profile:username" content="alexis-ladurelle" />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Alexis Ladurelle - Développeur Front-End React &amp; Next.js"
+    />
+    <meta
+      name="twitter:description"
+      content="Portfolio d'Alexis Ladurelle, développeur web front-end (React, Next.js, TypeScript) à Metz &amp; Luxembourg. En recherche de stage dès février 2027."
+    />
+    <meta
+      name="twitter:image"
+      content="https://alexis-ladurelle.github.io/portfolio/og-image.png"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="Alexis Ladurelle - Développeur Web Front-End (React / Next.js) à Metz et Luxembourg"
+    />
+
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+
+    <!-- Structured Data (Google ProfilePage + Person) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ProfilePage",
+        "url": "https://alexis-ladurelle.github.io/portfolio/",
+        "name": "Alexis Ladurelle - Développeur Front-End React & Next.js",
+        "inLanguage": ["fr", "en"],
+        "dateModified": "2026-12-16",
+        "mainEntity": {
+          "@type": "Person",
+          "@id": "https://alexis-ladurelle.github.io/portfolio/#person",
+          "name": "Alexis Ladurelle",
+          "givenName": "Alexis",
+          "familyName": "Ladurelle",
+          "jobTitle": "Développeur Web Front-End (React / Next.js)",
+          "description": "Étudiant en 3e année de BUT Informatique à l'IUT de Metz (parcours Réalisation d'Applications), développeur web front-end React, Next.js et TypeScript.",
+          "url": "https://alexis-ladurelle.github.io/portfolio/",
+          "image": "https://alexis-ladurelle.github.io/portfolio/og-image.png",
+          "email": "mailto:alexis.ladurelle.pro@gmail.com",
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Metz",
+            "addressRegion": "Grand Est",
+            "addressCountry": "FR"
+          },
+          "alumniOf": {
+            "@type": "CollegeOrUniversity",
+            "name": "IUT de Metz - Université de Lorraine"
+          },
+          "knowsLanguage": ["fr", "en"],
+          "knowsAbout": [
+            "React",
+            "Next.js",
+            "TypeScript",
+            "JavaScript",
+            "Tailwind CSS",
+            "React Native",
+            "Expo",
+            "UX/UI Design",
+            "Figma",
+            "PHP",
+            "SQL"
+          ],
+          "sameAs": [
+            "https://github.com/alexis-ladurelle",
+            "https://www.linkedin.com/in/alexis-ladurelle/"
+          ]
+        }
+      }
+    </script>
+
     <script>
       try {
         var saved = localStorage.getItem("al-theme:v1");
@@ -28,10 +155,39 @@
       href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap"
       rel="stylesheet"
     />
-    <title>Alexis Ladurelle — Développeur Web Front-End</title>
+    <title>Alexis Ladurelle - Développeur Front-End React &amp; Next.js</title>
   </head>
   <body class="bg-canvas text-body antialiased">
     <div id="root"></div>
+    <noscript>
+      <main style="max-width: 42rem; margin: 2rem auto; padding: 0 1.25rem">
+        <h1>Alexis Ladurelle</h1>
+        <p>
+          Développeur web front-end (React / Next.js / TypeScript) — sensibilité
+          UX/UI. Étudiant en 3e année de BUT Informatique à l'IUT de Metz
+          (parcours Réalisation d'Applications), en recherche d'un stage en
+          développement web pour février 2027 (Metz, Grand Est ou Luxembourg).
+        </p>
+        <h2>Expérience</h2>
+        <p>
+          Développeur Web (Stagiaire) chez Dekan Group, Luxembourg (Avr. 2026 –
+          Juin 2026) — Next.js, React, TypeScript, Tailwind CSS, Figma.
+        </p>
+        <h2>Projets</h2>
+        <ul>
+          <li>EcoTri — application mobile React Native / Expo / TensorFlow Lite</li>
+          <li>Refonte d'une application de gestion d'examens — PHP / MySQL</li>
+          <li>Just Park It — guidage vers les parkings de Metz (TypeScript, Leaflet, Open Data)</li>
+          <li>Llama — contribution open source React</li>
+        </ul>
+        <h2>Contact</h2>
+        <p>
+          <a href="mailto:alexis.ladurelle.pro@gmail.com">alexis.ladurelle.pro@gmail.com</a>
+          · <a href="https://github.com/alexis-ladurelle">GitHub</a>
+          · <a href="https://www.linkedin.com/in/alexis-ladurelle/">LinkedIn</a>
+        </p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
